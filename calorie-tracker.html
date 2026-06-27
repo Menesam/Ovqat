@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kaloriya Hisoblagich 🍽️</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;700&display=swap');
+  :root {
+    --bg:#0f1117;--card:#1a1d27;--card2:#212435;
+    --accent:#6ee7b7;--accent2:#34d399;--warn:#f59e0b;
+    --danger:#ef4444;--text:#e2e8f0;--muted:#64748b;
+    --border:#2d3148;--radius:16px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;min-height:100vh;padding:16px;}
+  .app{max-width:480px;margin:0 auto;}
+  .header{text-align:center;padding:20px 0 14px;}
+  .header h1{font-family:'Space Grotesk',sans-serif;font-size:24px;font-weight:700;background:linear-gradient(135deg,var(--accent),#60a5fa);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+  .header p{color:var(--muted);font-size:12px;margin-top:4px;}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:12px;}
+  .card h2{font-size:13px;font-weight:600;color:var(--accent);margin-bottom:12px;}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;}
+  label.lbl{font-size:11px;color:var(--muted);display:block;margin-bottom:4px;}
+  input[type="number"],select{width:100%;background:var(--card2);border:1px solid var(--border);border-radius:8px;padding:9px 10px;color:var(--text);font-size:13px;font-family:'Inter',sans-serif;outline:none;}
+  input[type="number"]:focus,select:focus{border-color:var(--accent);}
+  .goal-display{background:linear-gradient(135deg,#1a2e22,#1a2032);border:1px solid #2d4a38;border-radius:10px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;margin-top:8px;}
+  .goal-display .gl{font-size:11px;color:var(--muted);}
+  .goal-display .gv{font-size:20px;font-weight:700;font-family:'Space Grotesk',sans-serif;color:var(--accent);}
+  /* PROGRESS */
+  .progress-section{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:18px 16px;margin-bottom:12px;display:flex;align-items:center;gap:18px;}
+  .ring-wrap{position:relative;width:100px;height:100px;flex-shrink:0;}
+  .ring-wrap svg{transform:rotate(-90deg);}
+  .ring-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+  .ring-center .pct{font-size:20px;font-weight:700;font-family:'Space Grotesk',sans-serif;color:var(--accent);}
+  .ring-center .pct-lbl{font-size:9px;color:var(--muted);}
+  .pstats{flex:1;}
+  .srow{display:flex;justify-content:space-between;align-items:center;padding:4px 0;border-bottom:1px solid var(--border);}
+  .srow:last-child{border-bottom:none;}
+  .srow .sl{font-size:11px;color:var(--muted);}
+  .srow .sv{font-size:13px;font-weight:600;}
+  .sv.green{color:var(--accent);}.sv.warn{color:var(--warn);}.sv.red{color:var(--danger);}
+  .sbar{height:7px;background:var(--card2);border-radius:99px;overflow:hidden;margin-top:10px;}
+  .sfill{height:100%;border-radius:99px;transition:width 0.6s ease;}
+
+  /* UPLOAD — label wraps everything, no JS click needed */
+  .upload-label{
+    display:block;
+    background:var(--card);
+    border:2px dashed var(--border);
+    border-radius:var(--radius);
+    padding:28px 16px;
+    text-align:center;
+    margin-bottom:12px;
+    cursor:pointer;
+    transition:border-color 0.2s,background 0.2s;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .upload-label:hover,.upload-label:active{border-color:var(--accent);background:#1a2e22;}
+  .upload-label input[type="file"]{
+    position:absolute;
+    width:1px;height:1px;
+    opacity:0;overflow:hidden;
+    clip:rect(0,0,0,0);
+    white-space:nowrap;
+  }
+  .upload-icon{font-size:36px;margin-bottom:8px;}
+  .upload-label strong{display:block;font-size:14px;color:var(--text);margin-bottom:4px;}
+  .upload-label span{font-size:12px;color:var(--muted);}
+  .upload-hint{display:inline-block;margin-top:12px;background:var(--accent2);color:#021a10;font-weight:700;font-size:13px;padding:10px 24px;border-radius:10px;}
+
+  /* PREVIEW */
+  .preview-wrap{display:none;margin-bottom:12px;border-radius:var(--radius);overflow:hidden;position:relative;}
+  .preview-wrap img{width:100%;max-height:240px;object-fit:cover;display:block;}
+  .preview-remove{position:absolute;top:8px;right:8px;background:rgba(0,0,0,0.75);border:none;border-radius:50%;color:white;width:30px;height:30px;cursor:pointer;font-size:14px;}
+
+  /* BUTTONS */
+  .btn-main{width:100%;background:linear-gradient(135deg,var(--accent2),#059669);border:none;border-radius:10px;color:#021a10;font-weight:700;font-size:14px;padding:13px;cursor:pointer;font-family:'Inter',sans-serif;transition:opacity 0.2s;margin-bottom:12px;}
+  .btn-main:hover{opacity:0.9;}
+  .btn-main:disabled{opacity:0.4;cursor:not-allowed;}
+  .btn-main.hidden{display:none;}
+
+  /* LOADING */
+  .loading{display:none;text-align:center;padding:18px;color:var(--muted);font-size:13px;}
+  .spinner{width:28px;height:28px;border:3px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin 0.8s linear infinite;margin:0 auto 10px;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+
+  /* RESULT */
+  .result-card{display:none;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:12px;}
+  .result-card h3{font-size:13px;color:var(--accent);font-weight:600;margin-bottom:12px;}
+  .food-item{background:var(--card2);border-radius:8px;padding:10px 12px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;}
+  .fn{font-size:13px;font-weight:500;}
+  .fd{font-size:10px;color:var(--muted);margin-top:2px;}
+  .fc{font-size:15px;font-weight:700;color:var(--accent);font-family:'Space Grotesk',sans-serif;white-space:nowrap;}
+  .fc span{font-size:10px;color:var(--muted);font-weight:400;}
+  .total-cal{background:linear-gradient(135deg,#1a2e22,#1a2032);border:1px solid #2d4a38;border-radius:10px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;margin-top:10px;}
+  .tc-lbl{font-size:12px;color:var(--muted);}
+  .tc-val{font-size:22px;font-weight:700;color:var(--accent);font-family:'Space Grotesk',sans-serif;}
+  .ai-msg{background:var(--card2);border-left:3px solid var(--accent);border-radius:0 8px 8px 0;padding:10px 12px;font-size:12px;color:var(--text);line-height:1.6;margin-top:10px;}
+
+  /* LOG */
+  .meals-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:20px;}
+  .meals-card h3{font-size:13px;color:var(--accent);font-weight:600;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;}
+  .clear-btn{font-size:11px;color:var(--danger);background:none;border:1px solid var(--border);border-radius:6px;padding:2px 8px;cursor:pointer;font-family:'Inter',sans-serif;}
+  .mli{display:flex;justify-content:space-between;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--border);}
+  .mli:last-child{border-bottom:none;}
+  .mlt{font-size:10px;color:var(--muted);}
+  .mln{font-size:12px;font-weight:500;margin-top:2px;}
+  .mlk{font-size:13px;font-weight:700;color:var(--accent);font-family:'Space Grotesk',sans-serif;}
+  .empty-log{text-align:center;padding:18px;color:var(--muted);font-size:12px;}
+  .date-badge{text-align:center;font-size:11px;color:var(--muted);margin-bottom:12px;}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="header">
+    <h1>🥗 Ovqat Tahlilchi</h1>
+    <p>Rasmingizni yuklang — AI kaloriyani hisoblasin</p>
+  </div>
+
+  <div class="date-badge" id="dateLabel"></div>
+
+  <!-- GOAL -->
+  <div class="card">
+    <h2>🎯 Kunlik Maqsad</h2>
+    <div class="grid2">
+      <div><label class="lbl">Vazn (kg)</label><input type="number" id="weight" value="70" min="30" max="300"></div>
+      <div><label class="lbl">Bo'y (sm)</label><input type="number" id="height" value="175" min="100" max="250"></div>
+    </div>
+    <div class="grid2">
+      <div><label class="lbl">Yosh</label><input type="number" id="age" value="25" min="10" max="100"></div>
+      <div><label class="lbl">Jins</label>
+        <select id="gender"><option value="male">Erkak</option><option value="female">Ayol</option></select>
+      </div>
+    </div>
+    <div><label class="lbl">Maqsad</label>
+      <select id="goal">
+        <option value="lose">Vazn yo'qotish 🔥</option>
+        <option value="maintain" selected>Vaznni saqlash ⚖️</option>
+        <option value="gain">Vazn olish 💪</option>
+      </select>
+    </div>
+    <div class="goal-display">
+      <div class="gl">Kunlik kaloriya maqsadi</div>
+      <div class="gv" id="dailyGoal">— kcal</div>
+    </div>
+  </div>
+
+  <!-- PROGRESS -->
+  <div class="progress-section">
+    <div class="ring-wrap">
+      <svg width="100" height="100" viewBox="0 0 100 100">
+        <circle cx="50" cy="50" r="42" fill="none" stroke="#2d3148" stroke-width="9"/>
+        <circle id="ringFill" cx="50" cy="50" r="42" fill="none" stroke="#6ee7b7" stroke-width="9"
+          stroke-dasharray="264" stroke-dashoffset="264" stroke-linecap="round"
+          style="transition:stroke-dashoffset 0.7s ease,stroke 0.3s;"/>
+      </svg>
+      <div class="ring-center">
+        <div class="pct" id="ringPct">0%</div>
+        <div class="pct-lbl">bajarildi</div>
+      </div>
+    </div>
+    <div class="pstats">
+      <div class="srow"><span class="sl">🎯 Maqsad</span><span class="sv green" id="statGoal">— kcal</span></div>
+      <div class="srow"><span class="sl">🍽️ Yegan</span><span class="sv" id="statEaten">0 kcal</span></div>
+      <div class="srow"><span class="sl">✅ Qoldi</span><span class="sv green" id="statLeft">— kcal</span></div>
+      <div class="sbar"><div class="sfill" id="statusFill" style="width:0%;background:#6ee7b7;"></div></div>
+    </div>
+  </div>
+
+  <!-- UPLOAD: label wraps input directly — works on all mobile browsers -->
+  <label class="upload-label" id="uploadArea">
+    <input type="file" id="fileInput" accept="image/*">
+    <div class="upload-icon">📷</div>
+    <strong>Ovqat rasmini yuklang</strong>
+    <span>Galereyadan yoki kameradan tanlang</span>
+    <div class="upload-hint">📂 Rasm tanlash</div>
+  </label>
+
+  <div class="preview-wrap" id="previewWrap">
+    <img id="previewImg" src="" alt="Ovqat">
+    <button class="preview-remove" onclick="removeImage()">✕</button>
+  </div>
+
+  <button class="btn-main hidden" id="analyzeBtn" onclick="analyzeImage()">🔍 AI bilan tahlil qilish</button>
+
+  <div class="loading" id="loading">
+    <div class="spinner"></div>
+    AI ovqatni tahlil qilmoqda...
+  </div>
+
+  <div class="result-card" id="resultCard">
+    <h3>🍽️ Tahlil natijasi</h3>
+    <div id="foodItems"></div>
+    <div class="total-cal">
+      <span class="tc-lbl">Jami kaloriya</span>
+      <span class="tc-val"><span id="totalKcal">0</span> kcal</span>
+    </div>
+    <div class="ai-msg" id="aiMessage"></div>
+    <button class="btn-main" style="margin-top:12px;margin-bottom:0;" onclick="addToLog()">➕ Kunlik hisobga qo'shish</button>
+  </div>
+
+  <!-- LOG -->
+  <div class="meals-card">
+    <h3>📋 Bugungi ovqatlar <button class="clear-btn" onclick="clearLog()">Tozalash</button></h3>
+    <div id="mealLog"><div class="empty-log">Hali ovqat qo'shilmagan</div></div>
+  </div>
+
+</div>
+<script>
+  let currentB64=null, currentMime='image/jpeg', lastResult=null, dailyGoalKcal=2000;
+  function today(){return new Date().toISOString().split('T')[0];}
+  let mealLog=[];
+  try{mealLog=JSON.parse(localStorage.getItem('ml_'+today())||'[]');}catch(e){}
+
+  document.getElementById('dateLabel').textContent=new Date().toLocaleDateString('uz-UZ',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+
+  function calcGoal(){
+    const w=+document.getElementById('weight').value||70;
+    const h=+document.getElementById('height').value||175;
+    const a=+document.getElementById('age').value||25;
+    const g=document.getElementById('gender').value;
+    const goal=document.getElementById('goal').value;
+    let bmr=g==='male'?10*w+6.25*h-5*a+5:10*w+6.25*h-5*a-161;
+    let tdee=Math.round(bmr*1.55);
+    if(goal==='lose')tdee=Math.round(tdee*0.8);
+    if(goal==='gain')tdee=Math.round(tdee*1.15);
+    dailyGoalKcal=tdee;
+    document.getElementById('dailyGoal').textContent=tdee+' kcal';
+    updateProgress();
+  }
+
+  function updateProgress(){
+    const eaten=mealLog.reduce((s,m)=>s+m.kcal,0);
+    const pct=Math.min(Math.round(eaten/dailyGoalKcal*100),100);
+    const left=Math.max(dailyGoalKcal-eaten,0);
+    document.getElementById('statGoal').textContent=dailyGoalKcal+' kcal';
+    document.getElementById('statEaten').textContent=eaten+' kcal';
+    document.getElementById('statLeft').textContent=left+' kcal';
+    const color=pct>100?'#ef4444':pct>75?'#f59e0b':'#6ee7b7';
+    const r=document.getElementById('ringFill');
+    r.style.strokeDashoffset=264-(pct/100)*264;
+    r.style.stroke=color;
+    document.getElementById('ringPct').textContent=pct+'%';
+    document.getElementById('ringPct').style.color=color;
+    document.getElementById('statusFill').style.width=pct+'%';
+    document.getElementById('statusFill').style.background=color;
+    renderLog();
+  }
+
+  function renderLog(){
+    const el=document.getElementById('mealLog');
+    if(!mealLog.length){el.innerHTML='<div class="empty-log">Hali ovqat qo\'shilmagan</div>';return;}
+    el.innerHTML=mealLog.map(m=>`<div class="mli"><div><div class="mlt">${m.time}</div><div class="mln">${m.name}</div></div><div class="mlk">${m.kcal} kcal</div></div>`).join('');
+  }
+
+  // FILE INPUT — label triggers natively, no JS click needed
+  document.getElementById('fileInput').addEventListener('change',function(e){
+    const file=e.target.files[0];
+    if(!file)return;
+    currentMime='image/jpeg';
+    const reader=new FileReader();
+    reader.onload=function(ev){
+      const img=new Image();
+      img.onload=function(){
+        const MAX=800;
+        let w=img.width,h=img.height;
+        if(w>MAX||h>MAX){if(w>h){h=Math.round(h*MAX/w);w=MAX;}else{w=Math.round(w*MAX/h);h=MAX;}}
+        const canvas=document.createElement('canvas');
+        canvas.width=w;canvas.height=h;
+        canvas.getContext('2d').drawImage(img,0,0,w,h);
+        const dataUrl=canvas.toDataURL('image/jpeg',0.82);
+        currentB64=dataUrl.split(',')[1];
+        document.getElementById('previewImg').src=dataUrl;
+        document.getElementById('previewWrap').style.display='block';
+        document.getElementById('uploadArea').style.display='none';
+        document.getElementById('analyzeBtn').classList.remove('hidden');
+        document.getElementById('resultCard').style.display='none';
+        lastResult=null;
+      };
+      img.src=ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+
+  function removeImage(){
+    currentB64=null;lastResult=null;
+    document.getElementById('previewWrap').style.display='none';
+    document.getElementById('uploadArea').style.display='block';
+    document.getElementById('analyzeBtn').classList.add('hidden');
+    document.getElementById('resultCard').style.display='none';
+    document.getElementById('fileInput').value='';
+  }
+
+  async function analyzeImage(){
+    if(!currentB64)return;
+    const btn=document.getElementById('analyzeBtn');
+    btn.disabled=true;btn.textContent='⏳ Tahlil qilinmoqda...';
+    document.getElementById('loading').style.display='block';
+    document.getElementById('resultCard').style.display='none';
+
+    const goal=document.getElementById('goal').value;
+    const goalLabel=goal==='lose'?"vazn yo'qotish":goal==='gain'?'vazn olish':"vaznni saqlash";
+    const prompt=`Rasmda ko'ringan barcha ovqatlarni tahlil qil. FAQAT JSON qaytargin, boshqa hech narsa yo'q:
+{"foods":[{"name":"ovqat nomi o'zbekcha","amount":"miqdor","kcal":0,"protein":0,"carbs":0,"fat":0}],"total_kcal":0,"message":"qisqa maslahat o'zbekcha, ${goalLabel} maqsadiga mos, 1-2 jumla"}
+Ovqat yo'q bo'lsa: {"error":"Rasmda ovqat aniqlanmadi"}`;
+
+    try{
+      const resp=await fetch("https://api.anthropic.com/v1/messages",{
+        method:"POST",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({model:"claude-sonnet-4-6",max_tokens:800,
+          messages:[{role:"user",content:[
+            {type:"image",source:{type:"base64",media_type:currentMime,data:currentB64}},
+            {type:"text",text:prompt}
+          ]}]
+        })
+      });
+      const data=await resp.json();
+      if(!resp.ok)throw new Error(data.error?.message||'API xatosi');
+      const txt=data.content?.map(c=>c.text||'').join('')||'';
+      let parsed;
+      try{parsed=JSON.parse(txt.replace(/```json|```/g,'').trim());}
+      catch(e){throw new Error('Javob o\'qilmadi');}
+      if(parsed.error){showErr(parsed.error);return;}
+      lastResult=parsed;showResult(parsed);
+    }catch(err){showErr('Xatolik: '+err.message);}
+    finally{
+      btn.disabled=false;btn.textContent='🔍 AI bilan tahlil qilish';
+      document.getElementById('loading').style.display='none';
+    }
+  }
+
+  function showResult(d){
+    document.getElementById('foodItems').innerHTML=d.foods.map(f=>`
+      <div class="food-item">
+        <div><div class="fn">${f.name}</div><div class="fd">${f.amount} · P:${f.protein}g K:${f.carbs}g Y:${f.fat}g</div></div>
+        <div class="fc">${f.kcal}<span> kcal</span></div>
+      </div>`).join('');
+    document.getElementById('totalKcal').textContent=d.total_kcal;
+    document.getElementById('aiMessage').textContent=d.message||'';
+    document.getElementById('resultCard').style.display='block';
+  }
+
+  function showErr(msg){
+    document.getElementById('foodItems').innerHTML='';
+    document.getElementById('totalKcal').textContent='0';
+    document.getElementById('aiMessage').textContent='⚠️ '+msg;
+    document.getElementById('resultCard').style.display='block';
+  }
+
+  function addToLog(){
+    if(!lastResult)return;
+    const names=lastResult.foods.map(f=>f.name).join(', ');
+    const time=new Date().toLocaleTimeString('uz-UZ',{hour:'2-digit',minute:'2-digit'});
+    mealLog.push({name:names,kcal:lastResult.total_kcal,time});
+    try{localStorage.setItem('ml_'+today(),JSON.stringify(mealLog));}catch(e){}
+    updateProgress();
+    document.getElementById('resultCard').style.display='none';
+    removeImage();
+    const ps=document.querySelector('.progress-section');
+    ps.style.borderColor='#6ee7b7';
+    setTimeout(()=>ps.style.borderColor='',1200);
+  }
+
+  function clearLog(){
+    if(!confirm("Bugungi barcha ovqatlarni o'chirasizmi?"))return;
+    mealLog=[];
+    try{localStorage.setItem('ml_'+today(),'[]');}catch(e){}
+    updateProgress();
+  }
+
+  ['weight','height','age','gender','goal'].forEach(id=>document.getElementById(id).addEventListener('input',calcGoal));
+  calcGoal();updateProgress();
+</script>
+</body>
+</html>
